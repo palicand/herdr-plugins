@@ -12,7 +12,7 @@ For blocked agents, the plugin checks the last 18 visible lines in that pane for
 
 ## Setup
 
-Requires macOS, Ghostty, Herdr 0.9.5 or later, [terminal-notifier][notifier] 3.1 or later on the Herdr server's PATH, and Rust 1.89 or later to build. Use this on the local Mac running Herdr. The click brings Ghostty forward and selects the pane within the running Herdr session. It does not choose between multiple Ghostty windows.
+Requires macOS, Ghostty, Herdr 0.9.5 or later, [terminal-notifier][notifier] 3.1 or later on the Herdr server's PATH, and Rust 1.100.1 or later to build. Use this on the local Mac running Herdr. The click brings Ghostty forward and selects the pane within the running Herdr session. It does not choose between multiple Ghostty windows.
 
 1. Run `terminal-notifier -message 'Herdr test' -activate com.mitchellh.ghostty`. Allow notifications and confirm delivery with `terminal-notifier -diagnose`.
 2. From this directory run `cargo build --release --locked --target-dir target`, then `herdr plugin link . --enabled`. Herdr builds the plugin automatically on GitHub installs.
