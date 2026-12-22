@@ -1,0 +1,38 @@
+id = "palicand.space-groups"
+name = "Space Groups"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Group sidebar spaces by project directory with titled dividers."
+platforms = ["macos", "linux"]
+
+[[build]]
+command = ["cargo", "build", "--release", "--locked", "--target-dir", "target"]
+
+[[actions]]
+id = "refresh"
+title = "Regroup spaces by directory"
+contexts = ["workspace"]
+command = ["./target/release/space-groups"]
+
+[[startup]]
+command = ["./target/release/space-groups"]
+
+[[events]]
+on = "workspace.created"
+command = ["./target/release/space-groups"]
+
+[[events]]
+on = "workspace.updated"
+command = ["./target/release/space-groups"]
+
+[[events]]
+on = "workspace.closed"
+command = ["./target/release/space-groups"]
+
+[[events]]
+on = "workspace.moved"
+command = ["./target/release/space-groups"]
+
+[[events]]
+on = "workspace.reordered"
+command = ["./target/release/space-groups"]

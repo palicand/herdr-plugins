@@ -1,0 +1,5 @@
+[groups.Personal]
+directory = "~/projects"
+
+[groups.Client]
+directory = "~/projects/client"
