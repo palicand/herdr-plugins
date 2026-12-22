@@ -1,6 +1,6 @@
 # Space Groups
 
-Group spaces by directory in Herdr's expanded sidebar. Requires Herdr 0.9.5 or later on macOS or Linux. Building requires [Rust 1.89 or later and Cargo][rust].
+Group spaces by directory in Herdr's expanded sidebar. Requires Herdr 0.9.5 or later on macOS or Linux. Building requires [Rust 1.100.1 or later and Cargo][rust].
 
 ```text
  ── Personal ─────────
