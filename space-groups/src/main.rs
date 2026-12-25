@@ -1,14 +1,11 @@
+use herdr_client::{Result, request};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
+use std::env;
 use std::fs::{self, File};
-use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixStream;
 use std::path::{Component, Path, PathBuf};
-use std::time::Duration;
-use std::{env, error::Error};
 
-type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const DEFAULT_GROUP: &str = "Default";
 
 struct Group {
@@ -185,25 +182,6 @@ fn changes(snapshot: &Snapshot, groups: &[Group]) -> Vec<(&'static str, Value)> 
     updates
 }
 
-fn request(method: &str, params: Value) -> Result<Value> {
-    let mut socket = UnixStream::connect(env::var("HERDR_SOCKET_PATH")?)?;
-    let timeout = Some(Duration::from_secs(5));
-    socket.set_read_timeout(timeout)?;
-    socket.set_write_timeout(timeout)?;
-    let payload = json!({"id": "space-groups", "method": method, "params": params});
-    writeln!(socket, "{payload}")?;
-    let mut line = String::new();
-    BufReader::new(socket).read_line(&mut line)?;
-    let mut response: Value = serde_json::from_str(&line)?;
-    if let Some(error) = response.get("error") {
-        return Err(format!("{method} failed: {error}").into());
-    }
-    Ok(response
-        .get_mut("result")
-        .ok_or("Missing Herdr result")?
-        .take())
-}
-
 fn main() -> Result<()> {
     let state = PathBuf::from(env::var("HERDR_PLUGIN_STATE_DIR")?);
     let lock = File::options()
@@ -214,11 +192,13 @@ fn main() -> Result<()> {
     lock.lock()?;
     let config = PathBuf::from(env::var("HERDR_PLUGIN_CONFIG_DIR")?).join("config.toml");
     let groups = read_groups(&fs::read_to_string(config)?)?;
-    let snapshot =
-        serde_json::from_value(request("session.snapshot", json!({}))?["snapshot"].take())?;
+    let socket = env::var("HERDR_SOCKET_PATH")?;
+    let snapshot = serde_json::from_value(
+        request(&socket, "session.snapshot", json!({}))?["snapshot"].take(),
+    )?;
     let mut result = Ok(());
     for (method, params) in changes(&snapshot, &groups) {
-        let update = request(method, params).map(|_| ());
+        let update = request(&socket, method, params).map(|_| ());
         if method == "workspace.report_metadata" {
             result = result.and(update);
         } else {
