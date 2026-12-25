@@ -8,7 +8,7 @@ Send [Herdr][herdr] alerts to macOS Notification Center. Click a banner to activ
 
 The plugin listens for `blocked` and `done` events. It rechecks the agent after one second and skips the focused pane when Ghostty is frontmost. A new alert replaces the previous one for that terminal. Named agents and tabs are shown when available. With neither, the subtitle includes the pane ID.
 
-For blocked agents, the plugin checks the last 18 visible lines in that pane for a short English question or approval prompt. It falls back to “Needs your input” if it cannot identify one. Completed tasks show “Finished”. No transcripts, command output or replies are attached. A recognized question can still contain private text. Check the macOS notification preview setting before enabling this on a shared screen.
+For blocked agents, the plugin looks for a short English question at the bottom of the last 18 visible lines. It recognizes numbered choices and command approval previews. If newer output follows the question or the prompt is unclear, the alert says “Needs your input”. Completed tasks show “Finished”. No transcripts, command output or replies are attached. A recognized question can still contain private text. Check the macOS notification preview setting before enabling this on a shared screen.
 
 ## Setup
 

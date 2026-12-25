@@ -45,14 +45,23 @@ fn click_command(binary: &str, socket: &str, pane: &str, terminal: &str) -> Stri
 
 fn prompt(screen: &str) -> &str {
     const FALLBACK: &str = "Needs your input";
-    let Some(line) = screen
+    let mut lines = screen
         .lines()
         .rev()
-        .map(|s| s.trim_matches([' ', '│', '┃', '•', '╰', '─', '●', '❯']))
-        .find(|s| s.ends_with('?'))
-    else {
-        return FALLBACK;
-    };
+        .map(|s| s.trim_matches([' ', '│', '┃', '•', '╰', '╯', '─', '●']))
+        .filter(|s| !s.is_empty())
+        .skip_while(|s| {
+            s.trim_start_matches(['❯', '›', ' '])
+                .split_once(". ")
+                .is_some_and(|(n, _)| n.parse::<u8>().is_ok())
+        });
+    let mut line = lines.next().unwrap_or_default();
+    if line.starts_with("$ ") {
+        line = lines.next().unwrap_or_default();
+        if !line.starts_with("Reason: ") && line != "Would you like to run the following command?" {
+            return FALLBACK;
+        }
+    }
     let line = line.strip_prefix("Reason: ").unwrap_or(line).trim();
     let lower = line.to_ascii_lowercase();
     if lower == "do you want to proceed?" {
@@ -91,7 +100,8 @@ fn prompt(screen: &str) -> &str {
     ]
     .iter()
     .any(|word| lower.contains(word));
-    if !question
+    if !line.ends_with('?')
+        || !question
         || sensitive
         || line.chars().count() > 135
         || line.split_whitespace().any(|word| word.len() > 32)
@@ -130,7 +140,7 @@ fn labels(context: &Value, agent: &Value) -> (String, String) {
         None => "Agent",
     };
     let mut parts = vec![kind];
-    if let Some(name) = field(agent, "name").or_else(|| field(agent, "title"))
+    if let Some(name) = field(agent, "name")
         && name != kind
     {
         parts.push(name);
@@ -189,6 +199,13 @@ fn notify() -> Result<()> {
             json!({"pane_id":pane,"source":"visible","lines":18,"strip_ansi":true}),
         )
         .unwrap_or_default();
+        let current = &request(&socket, "agent.get", json!({"target": pane}))?["agent"];
+        if current["terminal_id"] != terminal
+            || current["agent_status"] != status
+            || current["state_change_seq"] != agent["state_change_seq"]
+        {
+            return Ok(());
+        }
         prompt(read["read"]["text"].as_str().unwrap_or_default()).to_owned()
     } else {
         "Finished".to_owned()
