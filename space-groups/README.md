@@ -47,7 +47,9 @@ directory = "~/projects"
 directory = "~/projects/client"
 ```
 
-Use one section per directory. The key after `groups.` is the title. Quote keys with spaces or dots, such as `[groups."Acme Inc."]`. Absolute paths and `~/` paths work. A directory matches itself and its descendants. The deepest match wins, so `~/projects/client/app` goes under Client and `~/projects/client-tools` under Personal. Nonempty groups appear in file order using the [`preserve_order` feature][toml]. A formatter that sorts tables will change the display order. Unmatched spaces and spaces without paths go under Default, last.
+Use one section per directory. The key after `groups.` is the title. Quote keys with spaces or dots, such as `[groups."Acme Inc."]`. Titles must be unique after trimming surrounding whitespace. `Default` is reserved for unmatched spaces and spaces without paths.
+
+Absolute paths and `~/` paths work. A directory matches itself and its descendants. The deepest match wins, so `~/projects/client/app` goes under Client and `~/projects/client-tools` under Personal. Nonempty groups appear in file order using the [`preserve_order` feature][toml]. A formatter that sorts tables will change the display order. Default appears last.
 
 The plugin uses the repository root reported by Herdr for worktrees, including checkouts stored elsewhere. Otherwise it uses the first pane with a working directory in the [session snapshot][socket].
 

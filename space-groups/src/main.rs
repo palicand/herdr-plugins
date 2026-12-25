@@ -9,6 +9,7 @@ use std::time::Duration;
 use std::{env, error::Error};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
+const DEFAULT_GROUP: &str = "Default";
 
 struct Group {
     root: PathBuf,
@@ -75,6 +76,13 @@ fn read_groups(input: &str) -> Result<Vec<Group>> {
         {
             return Err("Each group needs a non-empty, single-line title".into());
         }
+        let title = title.trim();
+        if title == DEFAULT_GROUP {
+            return Err("Default is reserved for unmatched spaces".into());
+        }
+        if groups.iter().any(|g| g.title == title) {
+            return Err(format!("Duplicate group title {title}").into());
+        }
         let directory = entry
             .get("directory")
             .and_then(toml::Value::as_str)
@@ -90,7 +98,7 @@ fn read_groups(input: &str) -> Result<Vec<Group>> {
         }
         groups.push(Group {
             root,
-            title: title.trim().to_owned(),
+            title: title.to_owned(),
         });
     }
     Ok(groups)
@@ -156,7 +164,9 @@ fn changes(snapshot: &Snapshot, groups: &[Group]) -> Vec<(&'static str, Value)> 
             continue;
         }
         let visible = header_index(spaces);
-        let title = groups.get(index).map_or("Default", |g| g.title.as_str());
+        let title = groups
+            .get(index)
+            .map_or(DEFAULT_GROUP, |g| g.title.as_str());
         let header = format!("{:─<21.80}", format!("── {title} ──"));
         for (i, space) in spaces.iter().enumerate() {
             let desired = (i == visible).then_some(&header);
@@ -206,10 +216,16 @@ fn main() -> Result<()> {
     let groups = read_groups(&fs::read_to_string(config)?)?;
     let snapshot =
         serde_json::from_value(request("session.snapshot", json!({}))?["snapshot"].take())?;
+    let mut result = Ok(());
     for (method, params) in changes(&snapshot, &groups) {
-        request(method, params)?;
+        let update = request(method, params).map(|_| ());
+        if method == "workspace.report_metadata" {
+            result = result.and(update);
+        } else {
+            update?;
+        }
     }
-    Ok(())
+    result
 }
 
 #[cfg(test)]

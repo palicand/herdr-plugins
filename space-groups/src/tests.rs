@@ -90,6 +90,9 @@ fn rejects_invalid_groups() {
         "",
         "[groups]",
         "[groups.' ']\ndirectory='/'",
+        "[groups.Default]\ndirectory='/'",
+        "[groups.' Default ']\ndirectory='/'",
+        "[groups.' Acme']\ndirectory='/a'\n[groups.'Acme ']\ndirectory='/b'",
         "[groups.X]\ndirectory='relative'",
         "[groups.X]\ndirectory='/projects'\n[groups.Y]\ndirectory='/projects/.'",
     ] {
