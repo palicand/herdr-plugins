@@ -1,31 +1,10 @@
+use herdr_client::{Result, request};
 use serde_json::{Value, json};
-use std::io::{BufRead, BufReader, Write};
-use std::os::unix::net::UnixStream;
 use std::process::Command;
 use std::time::Duration;
-use std::{env, error::Error, path::Path, thread};
+use std::{env, path::Path, thread};
 
-type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const GHOSTTY: &str = "com.mitchellh.ghostty";
-
-fn request(socket: &str, method: &str, params: Value) -> Result<Value> {
-    let mut stream = UnixStream::connect(socket)?;
-    let timeout = Some(Duration::from_secs(5));
-    stream.set_read_timeout(timeout)?;
-    stream.set_write_timeout(timeout)?;
-    let payload = json!({"id":"agent-notifications", "method":method, "params":params});
-    writeln!(stream, "{payload}")?;
-    let mut line = String::new();
-    BufReader::new(stream).read_line(&mut line)?;
-    let mut reply: Value = serde_json::from_str(&line)?;
-    if let Some(error) = reply.get("error") {
-        return Err(format!("{method}: {}", error["code"]).into());
-    }
-    Ok(reply
-        .get_mut("result")
-        .ok_or("Missing Herdr result")?
-        .take())
-}
 
 fn focus(socket: &str, pane: &str, terminal: &str) -> Result<()> {
     let params = json!({"pane_id":pane});
