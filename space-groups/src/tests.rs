@@ -44,6 +44,31 @@ fn nested_directories_and_default() {
 }
 
 #[test]
+fn refresh_moves_a_missed_project_space_above_default() {
+    let groups = read_groups(include_str!("../config.example.toml")).unwrap();
+    let projects = PathBuf::from(env::var("HOME").unwrap()).join("projects");
+    let snapshot = serde_json::from_value(json!({
+        "workspaces": [
+            {"workspace_id":"repo","tokens":{"space_group":"── Personal ─────────"}},
+            {"workspace_id":"home","tokens":{"space_group":"── Default ──────────"}},
+            {"workspace_id":"new"}
+        ],
+        "panes": [
+            {"workspace_id":"repo","cwd":projects.join("repo")},
+            {"workspace_id":"new","cwd":projects}
+        ]
+    }))
+    .unwrap();
+    assert_eq!(
+        changes(&snapshot, &groups),
+        [(
+            "workspace.move_block",
+            json!({"workspace_ids":["repo","new","home"]})
+        )]
+    );
+}
+
+#[test]
 fn linked_worktree_uses_main_checkout_and_visible_header() {
     let groups = read_groups("[groups.Acme]\ndirectory = '/projects/acme'").unwrap();
     let snapshot = serde_json::from_value(json!({
