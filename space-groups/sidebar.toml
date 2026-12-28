@@ -1,0 +1,7 @@
+
+[ui.sidebar.spaces]
+rows = [
+  [{ token = "$space_group", bold = true }],
+  ["state_icon", "workspace"],
+  ["branch", "git_status"],
+]
