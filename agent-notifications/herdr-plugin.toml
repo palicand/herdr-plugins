@@ -1,0 +1,13 @@
+id = "palicand.agent-notifications"
+name = "Agent Notifications"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Show project and agent context in macOS alerts and jump to the requesting pane in Ghostty."
+platforms = ["macos"]
+
+[[build]]
+command = ["cargo", "build", "--release", "--locked", "--target-dir", "target"]
+
+[[events]]
+on = "pane.agent_status_changed"
+command = ["./target/release/agent-notifications"]
